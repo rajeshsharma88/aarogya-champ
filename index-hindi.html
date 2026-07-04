@@ -1171,7 +1171,7 @@ footer.site-footer ul li{margin-bottom:10px;}
   /* =========================================================
      CONFIG
      ========================================================= */
-  var LEAD_WEBHOOK_URL = ""; // If empty, skip POST. Otherwise POST JSON.
+  var LEAD_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz-3i3degpQjqBr2ARBZWt6x8w6UuYI29qpbnNuC_wuSFmIt-PFlZS7Ou3u2WPB4rHXyw/exec"; // Google Apps Script lead endpoint (see google-apps-script/Code.gs)
   var LEAD_STORAGE_KEY = "aarogya_champ_leads";
 
   /* =========================================================
@@ -1433,9 +1433,12 @@ footer.site-footer ul li{margin-bottom:10px;}
     console.log("Aarogya Champ — New Lead Captured:", leadData);
 
     if (LEAD_WEBHOOK_URL) {
+      // Content-Type is text/plain (not application/json) so this stays a
+      // CORS "simple request" — Google Apps Script web apps don't handle
+      // preflight OPTIONS requests, so a JSON content-type would silently fail.
       fetch(LEAD_WEBHOOK_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(leadData)
       }).catch(function(err){
         console.error("Aarogya Champ: webhook POST failed", err);
